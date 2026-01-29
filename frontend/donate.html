@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Donate - JIT Blood Bank</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  
+    <header>
+      <div class="container header-container">
+        <div class="logo">
+          <img src="./images/logoo.png" alt="JIT Logo">
+          <h1>JIT Blood Bank</h1>
+        </div>
+        <button class="mobile-menu-btn" aria-label="Open menu">☰</button>
+        <nav>
+          <ul>
+            <li><a href="index.html" >Home</a></li>
+            <li><a href="about.html" >About</a></li>
+            <li><a href="services.html" >Services</a></li>
+            <li><a href="inventory.html" >Inventory</a></li>
+            <li><a href="donate.html" class='active'>Donate</a></li>
+            <li><a href="contact.html" >Contact</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    
+  
+<section class="section donate">
+  <div class="container">
+    <h2 class="section-title">Become a Donor</h2>
+    <div class="form-container card">
+      <form id="donorRegistrationForm">
+        <div class="form-row">
+          <div class="form-group"><label for="fullName">Full Name</label><input id="fullName" name="fullName" type="text" required></div>
+          <div class="form-group"><label for="age">Age</label><input id="age" name="age" type="number" min="18" max="65" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="bloodType">Blood Type</label>
+            <select id="bloodType" name="bloodType" required>
+              <option value="">Select</option><option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option><option value="B-">B-</option><option value="O+">O+</option><option value="O-">O-</option><option value="AB+">AB+</option><option value="AB-">AB-</option>
+            </select>
+          </div>
+          <div class="form-group"><label for="phone">Phone</label><input id="phone" name="phone" type="text" inputmode="numeric" pattern="[0-9]+" placeholder="10-digit number" required></div>
+        </div>
+        <div class="form-group"><label for="email">Email</label><input id="email" name="email" type="email" placeholder="example@email.com" required></div>
+        <div class="form-group"><label for="lastDonation">Last Donation Date (if any)</label><input id="lastDonation" name="lastDonation" type="date"></div>
+        <div class="form-group"><label for="address">Address</label><textarea id="address" name="address"></textarea></div>
+        <div style="text-align:right"><button class="btn" type="submit">Register</button></div>
+      </form>
+      <hr style="margin:18px 0">
+      <h3 class="section-subtitle">Quick Donation (record)</h3>
+      <div class="form-container card">
+        <form id="quickDonationForm">
+          <div class="form-row">
+            <div class="form-group"><label for="donorEmail">Donor Email</label><input id="donorEmail" name="donorEmail" type="email" placeholder="example@email.com"></div>
+            <div class="form-group"><label for="donationBloodType">Blood Type</label>
+              <select id="donationBloodType" name="donationBloodType">
+                <option value="">Select</option><option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option><option value="B-">B-</option><option value="O+">O+</option><option value="O-">O-</option><option value="AB+">AB+</option><option value="AB-">AB-</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="donationUnits">Units</label><input id="donationUnits" name="donationUnits" type="number" min="1" value="1"></div>
+            <div class="form-group"><label for="donationDate">Donation Date</label><input id="donationDate" name="donationDate" type="date"></div>
+          </div>
+          <div style="text-align:right"><button class="btn" type="submit">Record Donation</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+  
+    <footer>
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-section">
+            <h3>JIT Blood Bank</h3>
+            <p>Jawaharlal Institute of Technology<br>Borawan, Khargone (M.P.), India - 451228</p>
+          </div>
+          <div class="footer-section">
+            <h3>Contact</h3>
+            <a href="tel:+917285277888">07285-277888</a>
+            <a href="mailto:bloodbank@jitinstitute.edu.in">bloodbank@jitinstitute.edu.in</a>
+            <p>Emergency: 07285-277710</p>
+          </div>
+          <div class="footer-section">
+            <h3>Quick Links</h3>
+            <a href="donate.html">Donate Blood</a>
+            <a href="inventory.html">Inventory</a>
+            <a href="services.html">Services</a>
+          </div>
+          <div class="footer-section">
+            <h3>Follow</h3>
+            <a href="#">Facebook</a>
+            <a href="#">Instagram</a>
+          </div>
+        </div>
+        <div class="copyright">
+          <p>&copy; 2025 JIT Institute Blood Bank. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+    <script src="script.js"></script>
+    
+</body>
+</html>
