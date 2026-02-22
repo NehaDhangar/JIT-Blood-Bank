@@ -18,6 +18,37 @@ class DonorViewSet(viewsets.ModelViewSet):
             return Response(serializer.data)
         return Response({'error': 'blood_type parameter required'}, status=status.HTTP_400_BAD_REQUEST)
 
+    @action(detail=True, methods=['get'])
+    def donation_history(self, request, pk=None):
+        """Get complete donation history for a specific donor"""
+        donor = self.get_object()
+        donations = donor.donations.all()
+        serializer = DonationSerializer(donations, many=True)
+        return Response({
+            'donor': DonorSerializer(donor).data,
+            'total_donations': donations.count(),
+            'total_units': sum(d.amount_units for d in donations),
+            'donation_history': serializer.data
+        })
+
+    @action(detail=True, methods=['get'])
+    def eligibility_check(self, request, pk=None):
+        """Check if donor is eligible to donate"""
+        donor = self.get_object()
+        is_eligible, message = donor.is_eligible_to_donate()
+        return Response({
+            'donor_id': donor.id,
+            'donor_name': donor.full_name,
+            'is_eligible': is_eligible,
+            'message': message,
+            'gender': donor.get_gender_display() if donor.gender else None,
+            'weight': float(donor.weight) if donor.weight else None,
+            'last_donation_date': donor.last_donation_date,
+            'next_eligible_date': donor.next_eligible_date,
+            'donation_gap_days': donor.get_donation_gap_days()
+        })
+
+
 
 class BloodInventoryViewSet(viewsets.ModelViewSet):
     queryset = BloodInventory.objects.all().order_by('blood_type')
@@ -65,6 +96,18 @@ class DonationViewSet(viewsets.ModelViewSet):
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        
+        # Validate donor eligibility before saving
+        donor = serializer.validated_data.get('donor')
+        if donor:
+            is_eligible, message = donor.is_eligible_to_donate()
+            if not is_eligible:
+                return Response({
+                    'error': 'Donor is not eligible to donate',
+                    'message': message,
+                    'donor': donor.full_name
+                }, status=status.HTTP_400_BAD_REQUEST)
+        
         self.perform_create(serializer)
         
         # Auto-update inventory
@@ -94,7 +137,20 @@ class DonationViewSet(viewsets.ModelViewSet):
     def statistics(self, request):
         total_donations = Donation.objects.count()
         total_units = sum(d.amount_units for d in Donation.objects.all())
+        
+        # Gender-based statistics
+        gender_stats = {}
+        for donation in Donation.objects.all():
+            if donation.donor and donation.donor.gender:
+                gender = donation.donor.get_gender_display()
+                if gender not in gender_stats:
+                    gender_stats[gender] = {'count': 0, 'units': 0}
+                gender_stats[gender]['count'] += 1
+                gender_stats[gender]['units'] += donation.amount_units
+        
         return Response({
             'total_donations': total_donations,
-            'total_units_collected': total_units
+            'total_units_collected': total_units,
+            'by_gender': gender_stats
         })
+

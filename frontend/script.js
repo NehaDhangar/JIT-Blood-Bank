@@ -69,6 +69,8 @@ document.addEventListener('DOMContentLoaded', function(){
       const payload = {
         full_name: donorForm.querySelector('#fullName').value.trim(),
         age: parseInt(donorForm.querySelector('#age').value, 10) || null,
+        gender: donorForm.querySelector('#gender').value || null,
+        weight: parseFloat(donorForm.querySelector('#weight').value) || null,
         blood_type: donorForm.querySelector('#bloodType').value || null,
         phone: donorForm.querySelector('#phone').value.trim(),
         email: donorForm.querySelector('#email').value.trim(),
@@ -80,6 +82,10 @@ document.addEventListener('DOMContentLoaded', function(){
         alert('Please provide name and phone.');
         return;
       }
+      if(payload.weight && payload.weight < 50){
+        alert('Minimum weight requirement is 50 kg.');
+        return;
+      }
       try{
         const res = await fetch(`${baseApiUrl}/donors/`, {
           method: 'POST',
@@ -88,7 +94,7 @@ document.addEventListener('DOMContentLoaded', function(){
         });
         const data = await res.json();
         if(res.status === 201 || res.status === 200){
-          alert('Registration successful. Thank you!');
+          alert('Registration successful. Your ID is: ' + data.id + '. Thank you!');
           donorForm.reset();
         } else {
           console.error('Donor create failed', data);

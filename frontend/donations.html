@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Donations - JIT Blood Bank</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .donation-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .donation-card {
+      background: #f9f9f9;
+      padding: 20px;
+      border-radius: 8px;
+      border-left: 4px solid #e74c3c;
+    }
+
+    .eligibility-status {
+      padding: 15px;
+      border-radius: 8px;
+      margin: 15px 0;
+      font-weight: bold;
+    }
+
+    .eligible {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .ineligible {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .donation-history {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    .donation-history th {
+      background-color: #e74c3c;
+      color: white;
+      padding: 12px;
+      text-align: left;
+      font-weight: bold;
+    }
+
+    .donation-history td {
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .donation-history tr:hover {
+      background-color: #f5f5f5;
+    }
+
+    .stats-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .stat-box {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 24px;
+      font-weight: bold;
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 5px;
+    }
+
+    .form-section {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #666;
+    }
+
+    .error-message {
+      background-color: #f8d7da;
+      color: #721c24;
+      padding: 12px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+    }
+
+    .success-message {
+      background-color: #d4edda;
+      color: #155724;
+      padding: 12px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+    }
+
+    @media (max-width: 768px) {
+      .donation-section {
+        grid-template-columns: 1fr;
+      }
+      .donation-history {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container header-container">
+    <div class="logo">
+      <img src="./images/logoo.png" alt="JIT Logo">
+      <h1>JIT Blood Bank</h1>
+    </div>
+    <button class="mobile-menu-btn" aria-label="Open menu">☰</button>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="inventory.html">Inventory</a></li>
+        <li><a href="donate.html">Donate</a></li>
+        <li><a href="donations.html" class="active">Donation History</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">Donor Dashboard & History</h2>
+
+    <!-- Donor Lookup -->
+    <div class="form-section">
+      <h3>Check Donor Information</h3>
+      <div class="form-group">
+        <label for="donorId">Enter Donor ID:</label>
+        <div style="display: flex; gap: 10px;">
+          <input id="donorId" type="number" placeholder="e.g., 1" style="flex: 1;">
+          <button class="btn" onclick="checkDonor()">Check Status</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Eligibility Status -->
+    <div id="eligibilitySection" style="display: none;">
+      <div class="donation-section">
+        <!-- Left: Donor Info -->
+        <div class="donation-card">
+          <h3>Donor Information</h3>
+          <p><strong>Name:</strong> <span id="donorName">-</span></p>
+          <p><strong>Gender:</strong> <span id="donorGender">-</span></p>
+          <p><strong>Weight:</strong> <span id="donorWeight">-</span> kg</p>
+          <p><strong>Blood Type:</strong> <span id="donorBloodType">-</span></p>
+          <p><strong>Age:</strong> <span id="donorAge">-</span></p>
+          <p><strong>Phone:</strong> <span id="donorPhone">-</span></p>
+        </div>
+
+        <!-- Right: Donation Eligibility -->
+        <div class="donation-card">
+          <h3>Donation Eligibility</h3>
+          <div id="eligibilityStatus"></div>
+          <p><strong>Last Donation:</strong> <span id="lastDonation">Never</span></p>
+          <p><strong>Next Eligible Date:</strong> <span id="nextEligible">-</span></p>
+          <p><strong>Donation Gap (Gender-based):</strong> <span id="donationGap">-</span> days</p>
+        </div>
+      </div>
+
+      <!-- Donation Statistics -->
+      <div class="stats-container" id="statsContainer">
+        <div class="stat-box">
+          <span class="stat-number" id="totalDonations">0</span>
+          <span class="stat-label">Total Donations</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-number" id="totalUnits">0</span>
+          <span class="stat-label">Units Donated</span>
+        </div>
+      </div>
+
+      <!-- Donation History Table -->
+      <h3>Donation History</h3>
+      <div id="historyContainer" class="loading">Loading history...</div>
+    </div>
+
+    <!-- Record New Donation -->
+    <div id="recordDonationSection" style="margin-top: 30px;">
+      <div class="form-section">
+        <h3>Record New Donation</h3>
+        <form id="donationForm">
+          <div class="form-group">
+            <label for="recordDonorId">Donor ID:</label>
+            <input id="recordDonorId" type="number" required>
+          </div>
+          <div class="form-group">
+            <label for="bloodType">Blood Type:</label>
+            <select id="bloodType" required>
+              <option value="">Select Blood Type</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="units">Units (ml):</label>
+            <input id="units" type="number" min="1" max="5" value="1" required>
+          </div>
+          <div class="form-group">
+            <label for="donationDate">Donation Date:</label>
+            <input id="donationDate" type="date" required>
+          </div>
+          <div class="form-group">
+            <label for="notes">Notes:</label>
+            <textarea id="notes" placeholder="Optional notes about the donation"></textarea>
+          </div>
+          <button type="submit" class="btn">Record Donation</button>
+        </form>
+        <div id="donationMessage"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-section">
+        <h3>JIT Blood Bank</h3>
+        <p>Jawaharlal Institute of Technology<br>Borawan, Khargone (M.P.), India - 451228</p>
+      </div>
+      <div class="footer-section">
+        <h3>Contact</h3>
+        <a href="tel:+917285277888">07285-277888</a>
+        <a href="mailto:bloodbank@jitinstitute.edu.in">bloodbank@jitinstitute.edu.in</a>
+        <p>Emergency: 07285-277710</p>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <a href="donate.html">Donate Blood</a>
+        <a href="inventory.html">Inventory</a>
+        <a href="services.html">Services</a>
+      </div>
+      <div class="footer-section">
+        <h3>Follow</h3>
+        <a href="#">Facebook</a>
+        <a href="#">Instagram</a>
+      </div>
+    </div>
+    <div class="copyright">
+      <p>&copy; 2025 JIT Institute Blood Bank. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+const API_BASE_URL = 'http://localhost:8000/api';
+
+async function checkDonor() {
+  const donorId = document.getElementById('donorId').value;
+  if (!donorId) {
+    alert('Please enter a Donor ID');
+    return;
+  }
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/donors/${donorId}/`);
+    if (!response.ok) {
+      alert('Donor not found');
+      document.getElementById('eligibilitySection').style.display = 'none';
+      return;
+    }
+
+    const donor = await response.json();
+    displayDonorInfo(donor);
+
+    // Get eligibility check
+    const eligResponse = await fetch(`${API_BASE_URL}/donors/${donorId}/eligibility_check/`);
+    const eligData = await eligResponse.json();
+    displayEligibilityStatus(eligData);
+
+    // Get donation history
+    const historyResponse = await fetch(`${API_BASE_URL}/donors/${donorId}/donation_history/`);
+    const historyData = await historyResponse.json();
+    displayDonationHistory(historyData);
+
+    document.getElementById('eligibilitySection').style.display = 'block';
+    document.getElementById('recordDonorId').value = donorId;
+  } catch (error) {
+    console.error('Error:', error);
+    alert('Error fetching donor information');
+  }
+}
+
+function displayDonorInfo(donor) {
+  document.getElementById('donorName').textContent = donor.full_name || '-';
+  document.getElementById('donorGender').textContent = donor.gender || '-';
+  document.getElementById('donorWeight').textContent = donor.weight || '-';
+  document.getElementById('donorBloodType').textContent = donor.blood_type || '-';
+  document.getElementById('donorAge').textContent = donor.age || '-';
+  document.getElementById('donorPhone').textContent = donor.phone || '-';
+}
+
+function displayEligibilityStatus(data) {
+  const statusDiv = document.getElementById('eligibilityStatus');
+  const lastDonation = data.last_donation_date ? new Date(data.last_donation_date).toLocaleDateString() : 'Never';
+  const nextEligible = data.next_eligible_date ? new Date(data.next_eligible_date).toLocaleDateString() : 'Available now';
+
+  const statusClass = data.is_eligible ? 'eligible' : 'ineligible';
+  const statusText = data.is_eligible ? '✓ ELIGIBLE' : '✗ NOT ELIGIBLE';
+
+  statusDiv.innerHTML = `
+    <div class="eligibility-status ${statusClass}">
+      ${statusText}
+    </div>
+    <p style="margin-top: 10px;"><em>${data.message}</em></p>
+  `;
+
+  document.getElementById('lastDonation').textContent = lastDonation;
+  document.getElementById('nextEligible').textContent = nextEligible;
+  document.getElementById('donationGap').textContent = data.donation_gap_days;
+}
+
+function displayDonationHistory(data) {
+  document.getElementById('totalDonations').textContent = data.total_donations;
+  document.getElementById('totalUnits').textContent = data.total_units;
+
+  const historyContainer = document.getElementById('historyContainer');
+  
+  if (data.total_donations === 0) {
+    historyContainer.innerHTML = '<p style="text-align: center; color: #666;">No donation history found</p>';
+    return;
+  }
+
+  let tableHTML = `
+    <table class="donation-history">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Blood Type</th>
+          <th>Units (ml)</th>
+          <th>Status</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  data.donation_history.forEach(donation => {
+    const date = new Date(donation.donation_date).toLocaleDateString();
+    const status = donation.status.charAt(0).toUpperCase() + donation.status.slice(1);
+    tableHTML += `
+      <tr>
+        <td>${date}</td>
+        <td><strong>${donation.blood_type}</strong></td>
+        <td>${donation.amount_units}</td>
+        <td>${status}</td>
+        <td>${donation.notes || '-'}</td>
+      </tr>
+    `;
+  });
+
+  tableHTML += `
+      </tbody>
+    </table>
+  `;
+
+  historyContainer.innerHTML = tableHTML;
+}
+
+// Handle form submission for recording donations
+document.getElementById('donationForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const donorId = document.getElementById('recordDonorId').value;
+  const bloodType = document.getElementById('bloodType').value;
+  const units = document.getElementById('units').value;
+  const donationDate = document.getElementById('donationDate').value;
+  const notes = document.getElementById('notes').value;
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/donations/`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        donor: donorId,
+        blood_type: bloodType,
+        amount_units: parseInt(units),
+        donation_date: donationDate,
+        status: 'completed',
+        notes: notes
+      })
+    });
+
+    const messageDiv = document.getElementById('donationMessage');
+
+    if (response.ok) {
+      const result = await response.json();
+      messageDiv.className = 'success-message';
+      messageDiv.textContent = `✓ Donation recorded successfully! Next eligible date has been automatically updated.`;
+      document.getElementById('donationForm').reset();
+      
+      // Refresh donor info
+      setTimeout(() => {
+        checkDonor();
+      }, 1500);
+    } else {
+      const error = await response.json();
+      messageDiv.className = 'error-message';
+      messageDiv.textContent = `✗ Error: ${error.message || error.error || 'Failed to record donation'}`;
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    document.getElementById('donationMessage').className = 'error-message';
+    document.getElementById('donationMessage').textContent = '✗ Error recording donation: ' + error.message;
+  }
+});
+
+// Set today's date as default for donation date input
+document.getElementById('donationDate').valueAsDate = new Date();
+</script>
+<script src="script.js"></script>
+
+</body>
+</html>
