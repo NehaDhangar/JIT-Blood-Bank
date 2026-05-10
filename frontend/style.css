@@ -12,9 +12,7 @@
   --glass: rgba(255,255,255,0.7);
   --max-width:1200px;
   --container-pad:20px;
-  font-family: "Inter", 
-  system-ui, 
-  -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
   font-size:16px;
 }
 body{
@@ -110,6 +108,19 @@ nav a.active{background:linear-gradient(90deg,var(--glass),transparent);border:1
 .status.available{background:#e9f9ee;color:var(--success)}
 .status.low{background:#fff7e6;color:var(--warning)}
 .status.critical{background:#ffecee;color:#b30000;color:#ad1b1b}
+
+/* Eligibility Status */
+.status-indicator{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.status-text{font-weight:600}
+#ageEligibility .status-indicator,#ageEligibility .status-text{color:#999}
+#weightEligibility .status-indicator,#weightEligibility .status-text{color:#999}
+#overallEligibility .status-indicator,#overallEligibility .status-text{color:#999}
+#ageEligibility.eligible .status-indicator,#ageEligibility.eligible .status-text{color:var(--success)}
+#ageEligibility.ineligible .status-indicator,#ageEligibility.ineligible .status-text{color:#dc3545}
+#weightEligibility.eligible .status-indicator,#weightEligibility.eligible .status-text{color:var(--success)}
+#weightEligibility.ineligible .status-indicator,#weightEligibility.ineligible .status-text{color:#dc3545}
+#overallEligibility.eligible .status-indicator,#overallEligibility.eligible .status-text{color:var(--success)}
+#overallEligibility.ineligible .status-indicator,#overallEligibility.ineligible .status-text{color:#dc3545}
 
 /* Forms */
 .form-container{max-width:900px;margin:0 auto}

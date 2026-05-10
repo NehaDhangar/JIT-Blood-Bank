@@ -37,7 +37,7 @@
       <form id="donorRegistrationForm">
         <div class="form-row">
           <div class="form-group"><label for="fullName">Full Name</label><input id="fullName" name="fullName" type="text" required></div>
-          <div class="form-group"><label for="age">Age</label><input id="age" name="age" type="number" min="18" max="65" required></div>
+          <div class="form-group"><label for="age">Age</label><input id="age" name="age" type="number" min="1" max="120" required></div>
         </div>
         <div class="form-row">
           <div class="form-group"><label for="gender">Gender</label>
@@ -48,7 +48,15 @@
               <option value="O">Other</option>
             </select>
           </div>
-          <div class="form-group"><label for="weight">Weight (kg)</label><input id="weight" name="weight" type="number" min="50" step="0.5" placeholder="Minimum 50 kg" required></div>
+          <div class="form-group"><label for="weight">Weight (kg)</label><input id="weight" name="weight" type="number" min="1" step="0.5" required></div>
+        </div>
+        <div class="form-group" style="background-color:#f5f5f5;padding:12px;border-radius:4px;margin-bottom:16px">
+          <strong>Eligibility Status:</strong>
+          <div id="eligibilityStatus" style="margin-top:8px">
+            <p id="ageEligibility" style="margin:4px 0"><span class="status-indicator">●</span> Age: <span class="status-text">-</span></p>
+            <p id="weightEligibility" style="margin:4px 0"><span class="status-indicator">●</span> Weight: <span class="status-text">-</span></p>
+            <p id="overallEligibility" style="margin-top:8px;font-weight:bold"><span class="status-indicator">●</span> Overall: <span class="status-text">-</span></p>
+          </div>
         </div>
         <div class="form-row">
           <div class="form-group"><label for="bloodType">Blood Type</label>

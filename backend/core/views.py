@@ -41,6 +41,7 @@ class DonorViewSet(viewsets.ModelViewSet):
             'donor_name': donor.full_name,
             'is_eligible': is_eligible,
             'message': message,
+            'age': donor.age,
             'gender': donor.get_gender_display() if donor.gender else None,
             'weight': float(donor.weight) if donor.weight else None,
             'last_donation_date': donor.last_donation_date,

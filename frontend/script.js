@@ -64,13 +64,72 @@ document.addEventListener('DOMContentLoaded', function(){
   // Donor registration: POST to backend /donors/
   const donorForm = document.querySelector('#donorRegistrationForm');
   if(donorForm){
+    // Real-time eligibility checker
+    function updateEligibilityStatus(){
+      const age = parseInt(donorForm.querySelector('#age').value, 10) || null;
+      const weight = parseFloat(donorForm.querySelector('#weight').value) || null;
+      
+      const ageEligibilityEl = donorForm.querySelector('#ageEligibility');
+      const weightEligibilityEl = donorForm.querySelector('#weightEligibility');
+      const overallEligibilityEl = donorForm.querySelector('#overallEligibility');
+      
+      // Check age eligibility
+      let ageEligible = false;
+      let ageText = '-';
+      if(age !== null){
+        ageEligible = age >= 18;
+        ageText = ageEligible ? 'Eligible' : 'Not Eligible';
+      }
+      
+      // Check weight eligibility
+      let weightEligible = false;
+      let weightText = '-';
+      if(weight !== null){
+        weightEligible = weight >= 50;
+        weightText = weightEligible ? 'Eligible' : 'Not Eligible';
+      }
+      
+      // Update age eligibility display
+      if(age === null){
+        ageEligibilityEl.className = '';
+      } else {
+        ageEligibilityEl.className = ageEligible ? 'eligible' : 'ineligible';
+      }
+      ageEligibilityEl.querySelector('.status-text').textContent = ageText;
+      
+      // Update weight eligibility display
+      if(weight === null){
+        weightEligibilityEl.className = '';
+      } else {
+        weightEligibilityEl.className = weightEligible ? 'eligible' : 'ineligible';
+      }
+      weightEligibilityEl.querySelector('.status-text').textContent = weightText;
+      
+      // Update overall eligibility
+      if(age === null || weight === null){
+        overallEligibilityEl.className = '';
+        overallEligibilityEl.querySelector('.status-text').textContent = '-';
+      } else {
+        const overallEligible = ageEligible && weightEligible;
+        overallEligibilityEl.className = overallEligible ? 'eligible' : 'ineligible';
+        overallEligibilityEl.querySelector('.status-text').textContent = overallEligible ? 'Overall: Eligible' : 'Overall: Not Eligible';
+      }
+    }
+    
+    // Add event listeners for real-time updates
+    donorForm.querySelector('#age').addEventListener('input', updateEligibilityStatus);
+    donorForm.querySelector('#weight').addEventListener('input', updateEligibilityStatus);
+    
     donorForm.addEventListener('submit', async function(e){
       e.preventDefault();
+      const age = parseInt(donorForm.querySelector('#age').value, 10) || null;
+      const weight = parseFloat(donorForm.querySelector('#weight').value) || null;
+      
       const payload = {
         full_name: donorForm.querySelector('#fullName').value.trim(),
-        age: parseInt(donorForm.querySelector('#age').value, 10) || null,
+        age: age,
         gender: donorForm.querySelector('#gender').value || null,
-        weight: parseFloat(donorForm.querySelector('#weight').value) || null,
+        weight: weight,
         blood_type: donorForm.querySelector('#bloodType').value || null,
         phone: donorForm.querySelector('#phone').value.trim(),
         email: donorForm.querySelector('#email').value.trim(),
@@ -82,10 +141,19 @@ document.addEventListener('DOMContentLoaded', function(){
         alert('Please provide name and phone.');
         return;
       }
-      if(payload.weight && payload.weight < 50){
-        alert('Minimum weight requirement is 50 kg.');
+      
+      // Check eligibility
+      const ageEligible = age !== null && age >= 18;
+      const weightEligible = weight !== null && weight >= 50;
+      
+      if(!ageEligible || !weightEligible){
+        const reasons = [];
+        if(!ageEligible) reasons.push(`Age (${age}) must be 18 or older`);
+        if(!weightEligible) reasons.push(`Weight (${weight}kg) must be 50kg or more`);
+        alert('Not eligible to donate:\n' + reasons.join('\n'));
         return;
       }
+      
       try{
         const res = await fetch(`${baseApiUrl}/donors/`, {
           method: 'POST',
@@ -96,6 +164,7 @@ document.addEventListener('DOMContentLoaded', function(){
         if(res.status === 201 || res.status === 200){
           alert('Registration successful. Your ID is: ' + data.id + '. Thank you!');
           donorForm.reset();
+          updateEligibilityStatus();
         } else {
           console.error('Donor create failed', data);
           alert('Failed to register donor: ' + JSON.stringify(data));
@@ -112,7 +181,13 @@ document.addEventListener('DOMContentLoaded', function(){
   if(quickDonationForm){
     quickDonationForm.addEventListener('submit', async function(e){
       e.preventDefault();
+      const donorEmail = quickDonationForm.querySelector('#donorEmail').value.trim();
+      if(!donorEmail){
+        alert('Please provide donor email.');
+        return;
+      }
       const payload = {
+        donor_email: donorEmail,
         blood_type: quickDonationForm.querySelector('#donationBloodType').value || null,
         amount_units: parseInt(quickDonationForm.querySelector('#donationUnits').value, 10) || 0,
         donation_date: quickDonationForm.querySelector('#donationDate').value || new Date().toISOString().split('T')[0],

@@ -37,12 +37,16 @@ class Donor(models.Model):
             return 120
 
     def is_eligible_to_donate(self):
-        """Check if donor is eligible to donate based on weight and next eligible date"""
+        """Check if donor is eligible to donate based on age, weight, and next eligible date"""
         from django.utils import timezone
+        
+        # Check age
+        if self.age is None or self.age < 18:
+            return False, f"Minimum age requirement is 18 years (Current age: {self.age})"
         
         # Check weight
         if self.weight is None or self.weight < 50:
-            return False, "Minimum weight requirement is 50 kg"
+            return False, f"Minimum weight requirement is 50 kg (Current weight: {self.weight})"
         
         # Check next eligible date
         if self.next_eligible_date and self.next_eligible_date > timezone.now().date():
